@@ -1,0 +1,26 @@
+name: Build ChatGPT feed
+on:
+  push:
+    branches: [main]
+    paths:
+      - mmm_google_vehicle_listings_feed.tsv
+      - build_chatgpt_feed.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build_chatgpt_feed.py
+      - name: Commit updated feed
+        run: |
+          if git diff --quiet -- mmm_chatgpt_vehicle_feed.csv; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "mmm-feed-bot"
+          git config user.email "amir@millionmilem.com"
+          git add mmm_chatgpt_vehicle_feed.csv
+          git commit -m "Refresh ChatGPT vehicle feed"
+          git push
