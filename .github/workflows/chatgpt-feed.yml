@@ -1,3 +1,6 @@
+# The Meta publisher can advance main after the Google TSV triggers this build.
+# Rebuild all three CSVs from the newest main on every retry in the disposable runner.
+# Only fast-forward a validated result. Leave concurrent changes intact.
 name: Build ChatGPT feed
 on:
   push:
@@ -5,22 +8,39 @@ on:
     paths:
       - mmm_google_vehicle_listings_feed.tsv
       - build_chatgpt_feed.py
+      - .github/workflows/chatgpt-feed.yml
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: chatgpt-feed-main
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 build_chatgpt_feed.py
-      - name: Commit updated feed
+      - name: Build, validate and publish from current main
+        shell: bash
         run: |
-          if git diff --quiet -- 'mmm_chatgpt_vehicle_feed*.csv'; then
-            echo "No change"; exit 0
-          fi
+          set -euo pipefail
           git config user.name "mmm-feed-bot"
           git config user.email "amir@millionmilem.com"
-          git add mmm_chatgpt_vehicle_feed*.csv
-          git commit -m "Refresh ChatGPT vehicle feed"
-          git push
+          files=(mmm_chatgpt_vehicle_feed.csv mmm_chatgpt_vehicle_feed_marietta.csv mmm_chatgpt_vehicle_feed_lawrenceville.csv)
+          for attempt in 1 2 3 4; do
+            git fetch --depth=1 origin refs/heads/main
+            git checkout --detach FETCH_HEAD
+            python3 build_chatgpt_feed.py
+            git add -- "${files[@]}"
+            if git diff --cached --quiet; then
+              echo "Feeds already current"
+              exit 0
+            fi
+            git commit -m "Refresh ChatGPT vehicle feed"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            sleep "$((attempt * 3))"
+          done
+          echo "Main was not updated after four attempts" >&2
+          exit 1
