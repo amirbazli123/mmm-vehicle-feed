@@ -16,11 +16,11 @@ jobs:
       - run: python3 build_chatgpt_feed.py
       - name: Commit updated feed
         run: |
-          if git diff --quiet -- mmm_chatgpt_vehicle_feed.csv; then
+          if git diff --quiet -- 'mmm_chatgpt_vehicle_feed*.csv'; then
             echo "No change"; exit 0
           fi
           git config user.name "mmm-feed-bot"
           git config user.email "amir@millionmilem.com"
-          git add mmm_chatgpt_vehicle_feed.csv
+          git add mmm_chatgpt_vehicle_feed*.csv
           git commit -m "Refresh ChatGPT vehicle feed"
           git push

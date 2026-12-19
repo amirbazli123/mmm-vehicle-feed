@@ -81,6 +81,15 @@ def main():
         w = csv.DictWriter(f, fieldnames=HEADER)
         w.writeheader()
         w.writerows(out)
+    # One file per store, so each ChatGPT business profile lists only its own cars.
+    base = DST[:-4] if DST.endswith('.csv') else DST
+    for key, seller in (('marietta', STORES['MAR'][0]), ('lawrenceville', STORES['LV'][0])):
+        part = [o for o in out if o['seller_name'] == seller]
+        with open(f'{base}_{key}.csv', 'w', newline='', encoding='utf-8') as f:
+            w = csv.DictWriter(f, fieldnames=HEADER)
+            w.writeheader()
+            w.writerows(part)
+        print(f'{key.upper()} ROWS:', len(part))
     print('ROWS:', len(out))
     print('MISSING-REQUIRED:', bad if bad else 'none')
     print('DUPLICATE-IDS:', dup if dup else 'none')
