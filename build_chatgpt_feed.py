@@ -24,7 +24,8 @@ STORES = {
 }
 HEADER = ['item_id', 'title', 'description', 'url', 'brand', 'seller_name',
           'image_url', 'availability', 'price', 'condition', 'vin', 'mileage',
-          'color', 'store_location', 'additional_image_urls']
+          'color', 'store_location', 'additional_image_urls',
+          'target_countries', 'store_country']
 
 
 def clean(v):
@@ -62,6 +63,8 @@ def build_row(r):
         'color': color,
         'store_location': city,
         'additional_image_urls': clean(r.get('additional_image_link')),
+        'target_countries': '["US"]',
+        'store_country': 'US',
     }
 
 
