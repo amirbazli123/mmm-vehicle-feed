@@ -63,7 +63,7 @@ def build_row(r):
         'color': color,
         'store_location': city,
         'additional_image_urls': clean(r.get('additional_image_link')),
-        'target_countries': '["US"]',
+        'target_countries': 'US',
         'store_country': 'US',
     }
 
